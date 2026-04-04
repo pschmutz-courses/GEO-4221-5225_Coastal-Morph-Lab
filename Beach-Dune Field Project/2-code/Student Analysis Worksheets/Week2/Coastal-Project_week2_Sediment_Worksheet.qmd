@@ -1,0 +1,257 @@
+---
+title: "Beach-Dune Research Project: Sediment Worksheet"
+subtitle: "Week 2: Regression Analysis"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Overall Research Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives. <br>
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+## Project Setup
+### Loading analysis packages
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+library(emmeans)
+```
+
+### Import Data
+```{r}
+sed_url <- "https://docs.google.com/spreadsheets/d/139THhRtNb319ZOuujJVvqTnETv1QW3TmOXqtLF-XKLI/edit?usp=sharing" 
+
+sed <- gsheet2tbl(sed_url) 
+```
+
+  - [Open Sediment Data](`r sed_url`) # link to your data 
+  
+### Dataset Description
+The Sediment dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `sample` - Sample number along beach-dune profile where sediment was collected
+- `mean_phi` - Mean phi (sediment size) value calculated during sieve analysis
+- `distance` - Cross-shore distance from road of sample location where sediment was collected 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+
+```{r}
+#| echo: false
+source("https://raw.githubusercontent.com/CGMlabUWF/teaching/refs/heads/main/formatting_functions.R")  # this code is for formatting regression tables
+
+```
+
+
+## Week 2 Goal
+Use statistical regression models to test whether the differences observed in Week 1 are meaningful. 
+
+
+## Temporal Change (Year)  
+### Model 1: Overall change in sediment characteristics between years
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert Figure code here -- delete this after you insert code
+
+```
+
+#### Model 1 Analysis Questions
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. Does your model indicated a statistically significant difference in mean phi between 2025 and 2026? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Similar question but more environmentally focused. What do your results suggest about how sediment characteristics are changing over time? Discuss in the context of coastal geomorphology and associated processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Along-Shore Spatial Change (Profile Lines)
+### Model 2a: Differences in sediment structure for each profile line transects
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert Figure code here -- delete this after you insert code
+
+
+```
+
+#### Model 2a Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicated a statistically significant difference in mean phi between profile lines? 
+
+       - Hint: Consider model performance -- p-values -- for each component (term) within the model. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Similar question but more environmentally focused. What do your results suggest about how sediment characteristics are changing across the beach-dune system? Discuss in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+### Model 2b: Changes in vegetation count by year and profile lines
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert Figure code here -- delete this after you insert code
+
+```
+
+#### Model 2b Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between grain size and line and year?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on your results, discuss how the along-shore spatial patterns of sediment characteristics are changing over time in the context of coastal geomorphology and associated processes. 
+  
+      - Consider the model estimates for line and year from the tidy output table.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+### Model 3a: Differences in sediment characteristics associated to beach-dune environments
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3a Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant difference in mean phi between beach and dune environments?
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results imply about the the cross-shore spatial patterns of sediment characteristics of the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes. 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+### Model 3b: Changes in sediment structure with distance from the road
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3b Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does sediment structure show a statistically significant change across the beach-dune environment -- from the road to waterline? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results imply about the the cross-shore spatial patterns of sediment characteristics of the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+### Model 3c: Relationship between sediment characteristics based on distance by year?
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3c Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant relationship between sediment characteristics and distance from the road after accounting for year?
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do the results of your model suggest about the cross-shore relationship of sediment size between years at the UWF Beach Property? Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+### Model 3d: Change in sediment characteristics between years and environments
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+
+#### Model 3d Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant relationship between sediment characteristics and distance from the road after accounting for year and environment?
+  
+        - Hint: Consider model performance for each term (distance, environment, year).
+  
+  <!-- Answer Below, Delete this statement when done.-->  
+  
+  2. Based on your results, outline the cross-shore relationship of sediment size between years and environments at the UWF Beach Property. Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->  
+  
+  3. This is not a stats question, but notice in the plot between 40 and 50 from the road, there is a difference in environment category here. What do you think is going within the spatial zone over time? What might be causing this pattern shift from beach in 2025 to dune in 2026? 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+

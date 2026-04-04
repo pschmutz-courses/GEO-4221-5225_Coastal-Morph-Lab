@@ -1,0 +1,381 @@
+---
+title: "Beach-Dune Research Project: Topography"
+subtitle: "Week 2: Regression Analysis"
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+format: 
+  revealjs:
+    code-annotations: hover
+    code-overflow: wrap
+    theme: simple
+    embed-resources: true
+    slide-number: false
+    width: 1600
+    height: 900
+    df-print: paged
+    html-math-method: katex
+#title-slide-attributes: 
+    #data-background-image: https://github.com/samanthaseals/STA6232/blob/main/lectures/images/title.png?raw=true
+    #data-background-size: contain 
+editor: source
+pdf-separate-fragments: true
+---
+
+
+## Overall Research Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives. <br>
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+## Project Setup
+::: {.panel-tabset}
+
+## Loading analysis packages
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+## Import Data
+
+```{r}
+topo_url <- "https://docs.google.com/spreadsheets/d/1RFOzhIWMBNk9U5AYqOhYQ9QA82Wa4P6nsk_9wO8jGaI/edit?usp=sharing"  
+
+topo <- gsheet2tbl(topo_url) 
+```
+
+  - [Open Topography Data](`r topo_url`)
+  
+## Dataset Description
+The Topography dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `elevation` - Numerical elevation value of beach-dune environment
+- `distance` - Cross-shore distance from waterline along the profile 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+:::
+
+```{r}
+#| echo: false
+source("https://raw.githubusercontent.com/CGMlabUWF/teaching/refs/heads/main/formatting_functions.R")
+```
+
+
+## Week 2 Goal
+Use statistical regression models to test whether the differences observed in Week 1 are meaningful. 
+
+
+## Temporal Change (Year)  
+::: {.subtitle}
+Model 1: Overall change in beach-dune elevation between years <br>
+
+::: {.panel-tabset}
+
+### Regression Model
+
+```{r}
+#| eval: false
+m1 <- lm(elevation ~ year, data = topo)
+tidy_lm_table(m1)
+```
+
+### Figure Plot
+
+```{r}
+#| eval: false
+ggplot(topo, aes(x = factor(year), y = elevation, fill = factor(year))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Year",
+    y = "Elevation",
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model show a significant change in overall beach elevation during this past year? Yes/No, Why? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your model results imply about the overall change in beach-dune topography. Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+:::
+:::
+
+
+
+## Along-Shore Spatial Change (Profile Lines)
+::: {.subtitle}
+Model 2a: Differences in beach-dune topography among profile line transects
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m2a <- lm(elevation ~ factor(line), data = topo)
+tidy_lm_table(m2a)
+
+```
+
+Anytime you have more than two levels of data -- there are six profile lines -- you always need to consider post-hoc tests to determine which groups (profile lines) differ from each other. You only run a post-hoc test if your p-value is < 0.05.  <!-- ss note: this sentence hurts lol -->
+
+  - Example code using the `emmeans` package in R to perform a post-hoc. Add at the end of your code chunk if necessary 
+  
+      - posthoc <- emmeans(*your model*, pairwise ~ *your variable* | *second variable if you have one*, adjust = "tukey")$contrasts %>% tidy()
+      - format_tidy_table(posthoc, model = *your model*)
+  
+
+### Figure Plot
+
+```{r}
+#| eval: false
+ggplot(topo, aes(x = factor(line), y = elevation, fill = factor(line))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Elevation"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1.  Does your model indicated a significant difference in overall elevation across the UWF Beach Property? If yes, which profile lines differ from each other?
+  
+      - Hint: Consider model performance -- p-values and R2.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do your model results suggest about along-shore spatial patterns of the beach-dune system at the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+## Along-Shore Spatial Change (Profile Lines)
+::: {.subtitle}
+Model 2b: Changes in sediment structure for each profile line by year
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m2b <- lm(elevation ~ factor(line) + factor(year), data = topo)
+car::Anova(m2b, type = "III")
+tidy_lm_table(m2b)
+```
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(topo, aes(x = factor(line), y = elevation, fill = factor(year))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Elevation", 
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between topography and line and year?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on your results, discuss how the along-shore spatial patterns in beach-dune elevation are changing over time in the context of coastal geomorphology and associated processes. 
+  
+      - Consider the model estimates for line and year from the tidy output table.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+
+## Cross-shore Spatial Change (Beach-Dune Environments)
+::: {.subtitle}
+Model 3a: Differences in beach and dune topography
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3a <- lm(elevation ~ environment, data = topo)
+tidy_lm_table(m3a)
+```
+
+
+### Figure Plot
+```{r}
+#| eval: false
+
+ggplot(topo, aes(x = environment, y = elevation, fill = environment)) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Environment",
+    y = "Elevation",
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  - Does your data show a significant difference in elevation between the beach and dune environments? Yes/No, Why? Discuss in context to geomorphology and coastal processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+::: 
+:::
+
+
+
+## Cross-shore Spatial Change (Beach-Dune Environments)
+::: {.subtitle}
+Model 3b: Differences in beach and dune elevation per year
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3b <- lm(elevation ~ environment * factor(year), data = topo)
+tidy_lm_table(m3b)
+
+car::Anova(m3b, type = "III") 
+
+```
+
+
+### Figure Plot
+```{r}
+#| eval: false
+
+ggplot(topo, aes(x = environment, y = elevation, fill = factor(year))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Environment",
+    y = "Elevation",
+    fill = "Year"
+  ) +
+  theme_bw()
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on the model outcomes, determine whether the differences in elevation between environments depend on year. In other words, assess whether the change from 2025 to 2026 varies by environment type, or whether it is consistent across environments.
+  
+      - Hint: Focus on the interaction term between year and environment (environment × year). Check both the coefficient(s) and the associated p-value to guide your interpretation. 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on these results, what can you infer about the spatial and temporal variability of the beach profile? Discuss from the perspective of geomorphology and coastal processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+:::
+:::
+
+
+
+## Cross-shore Spatial Change (Beach-Dune Environments)
+::: {.subtitle}
+Model 3c: Changes in beach-dune elevation as a function of distance, year, and environment
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3c <- lm(elevation ~ distance + environment + factor(year), data = topo)
+tidy_lm_table(m3c)
+```
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(topo, aes(x = distance, y = elevation)) +
+  geom_point(aes(color = factor(year)), size = 0.75, alpha = 0.5) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    aes(color = factor(year), linetype = environment),
+    linewidth = 1.5
+  ) +
+    labs(
+    title = "???",  #change this to a title that describes your figure
+    x = "Distance",
+    y = "Elevation"
+  ) +labs(
+  color = "Year",
+  linetype = "Environment"
+  ) +
+  scale_x_continuous(
+    limits = c(0, 90),
+    breaks = seq(0, 90, by = 10)
+  ) +
+  theme_bw()
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. How does elevation differ among beach and dune environments after accounting for distance and year? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What change in elevation occurred between 2025 and 2026 after accounting for distance and environment? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+    
+  3. How does elevation change with distance after accounting for year and environment? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+
+
+## Next Week (Week 3): Creating Engaging Data Visualizations
+Next week, you will shift your focus toward designing spatially meaningful and visually engaging data visualizations that communicate the patterns you have been exploring over the past two weeks.
+
+Building on your descriptive analysis (Week 1) and statistical testing (Week 2), you will create maps and figures that not only display your results, but also tell a clear and compelling story about your data. This includes thinking carefully about spatial context, symbolization, color choices, and layout to ensure your visuals are both accurate and engaging.
+
+The goal of this step is to move beyond analysis and into effective communication, transforming your results into visuals that are clear, meaningful, and even a little fun.

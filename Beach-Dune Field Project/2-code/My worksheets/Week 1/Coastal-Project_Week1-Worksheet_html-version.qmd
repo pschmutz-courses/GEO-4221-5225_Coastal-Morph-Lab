@@ -1,0 +1,555 @@
+---
+title: "Coastal Beach-Dune Research Project: Worksheet"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+
+## Project Datasets 
+::: {.panel-tabset}
+
+### Topography
+The Topography dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `elevation` - Numerical elevation value of beach-dune environment
+- `distance` - Cross-shore distance from waterline along the profile 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+### Vegetation
+The Vegetation dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `plot` - Plot number along dune profile where vegetation was observed
+- `distance` - Cross-shore distance from waterline of plot location where vegetation was observation 
+- `veg_type` - Species of vegetation observed per plot
+- `count` - Number of vegetation observed per species
+- `dune_env` - Dune environment (back, top, or front) of plot where vegetation was observed 
+
+### Sediment
+The Sediment dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `sample` - Sample number along beach-dune profile where sediment was collected
+- `mean_phi` - Mean phi (sediment size) value calculated during sieve analysis
+- `distance` - Cross-shore distance from waterline of sample location where sediment was collected 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+:::
+
+## Project (Analysis) Setup 
+
+::: {.panel-tabset}
+
+### Topography
+
+Load analysis packages
+
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+<br>
+
+Import your data
+
+```{r}
+topo_url <- "https://docs.google.com/spreadsheets/d/1RFOzhIWMBNk9U5AYqOhYQ9QA82Wa4P6nsk_9wO8jGaI/edit?usp=sharing"  
+
+topo <- gsheet2tbl(topo_url) 
+```
+
+  - [Open Topography Data](`r topo_url`)
+  
+<br> 
+
+Inspect the data
+
+```{r}
+summary(topo)
+```
+
+### Vegetation
+
+Load analysis packages
+
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+<br> 
+
+Import your data
+
+```{r}
+veg_url <- "https://docs.google.com/spreadsheets/d/11qvEa_amZzZctyAdhe0_E9juVbCd8wZ8HyKMLPY-8pQ/edit?usp=sharing" 
+
+veg <- gsheet2tbl(veg_url) 
+```
+
+  - [Open Vegetation Data](`r veg_url`)  # link to your data 
+
+<br> 
+
+Inspect the data
+
+```{r}
+summary(veg)
+```
+
+### Sediment
+
+Load analysis packages
+
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+<br>
+
+Import your data
+
+```{r}
+sed_url <- "https://docs.google.com/spreadsheets/d/139THhRtNb319ZOuujJVvqTnETv1QW3TmOXqtLF-XKLI/edit?usp=sharing" 
+
+sed <- gsheet2tbl(sed_url) 
+```
+
+  - [Open Sediment Data](`r sed_url`) # link to your data 
+  
+<br> 
+
+Inspect the data
+
+```{r}
+summary(sed)
+```
+
+:::
+
+
+
+## Descriptive Statistics by Year
+
+::: {.panel-tabset}
+
+### Topography
+
+```{r}
+topo_year_stats <- topo %>%
+  group_by(year) %>%
+  summarize(
+    mean_elev = mean(elevation, na.rm = TRUE),
+    median_elev = median(elevation, na.rm = TRUE),
+    sd_elev = sd(elevation, na.rm = TRUE),
+    min_elev = min(elevation, na.rm = TRUE),
+    max_elev = max(elevation, na.rm = TRUE),
+    range_elev = max_elev - min_elev
+  )
+
+topo_year_stats
+```
+
+### Vegetation
+
+```{r}
+veg_year_stats <- veg %>% 
+  group_by(year) %>% 
+  summarise(
+    total_count = sum(count, na.rm = TRUE),
+    mean_count = mean(count, na.rm = TRUE),
+    median_count = median(count, na.rm = TRUE),
+    sd_count = sd(count, na.rm = TRUE),
+    min_count = min(count, na.rm = TRUE),
+    max_count = max(count, na.rm = TRUE)
+  )
+
+veg_year_stats
+```
+
+### Sediment
+
+```{r}
+sed_year_stats <- sed %>%
+  group_by(year) %>%
+  summarise(
+    mean_mean_phi = mean(mean_phi, na.rm = TRUE),
+    median_mean_phi = median(mean_phi, na.rm = TRUE),
+    sd_mean_phi = sd(mean_phi, na.rm = TRUE),
+    min_mean_phi = min(mean_phi, na.rm = TRUE),
+    max_mean_phi = max(mean_phi, na.rm = TRUE),
+  )
+
+sed_year_stats
+```
+
+:::
+
+
+## Descriptive Statistics by Profie Line by Year
+
+::: {.panel-tabset}
+
+### Topography
+
+```{r}
+topo_line_stats <- topo %>%
+  group_by(line, year) %>%
+  summarize(
+    mean_elev = mean(elevation, na.rm = TRUE),
+    median_elev = median(elevation, na.rm = TRUE),
+    sd_elev = sd(elevation, na.rm = TRUE),
+    min_elev = min(elevation, na.rm = TRUE),
+    max_elev = max(elevation, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+topo_line_stats
+```
+
+
+### Vegetation
+
+```{r}
+veg_line_stats <- veg %>% 
+  group_by(line, year) %>%
+  summarise(
+    total_count = sum(count, na.rm = TRUE),
+    mean_count = mean(count, na.rm = TRUE),
+    median_count = median(count, na.rm = TRUE),
+    sd_count = sd(count, na.rm = TRUE),
+    min_count = min(count, na.rm = TRUE),
+    max_count = max(count, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+veg_line_stats
+```
+
+### Sediment
+
+```{r}
+sed_line_stats <- sed %>%
+  group_by(line, year) %>%
+  summarise(
+    mean_mean_phi = mean(mean_phi, na.rm = TRUE),
+    median_mean_phi = median(mean_phi, na.rm = TRUE),
+    sd_mean_phi = sd(mean_phi, na.rm = TRUE),
+    min_mean_phi = min(mean_phi, na.rm = TRUE),
+    max_mean_phi = max(mean_phi, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sed_line_stats
+```
+
+:::
+
+
+## Descriptive statistics by Environment or Species by Year
+
+::: {.panel-tabset}
+
+### Topography
+
+```{r}
+topo_env_stats <- topo %>%
+  group_by(environment, year) %>%
+  summarize(
+    mean_elev = mean(elevation, na.rm = TRUE),
+    median_elev = median(elevation, na.rm = TRUE),
+    sd_elev = sd(elevation, na.rm = TRUE),
+    min_elev = min(elevation, na.rm = TRUE),
+    max_elev = max(elevation, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+topo_env_stats
+```
+
+### Vegetation A
+
+```{r}
+veg_species_stats <- veg %>% 
+  group_by(species, year) %>% 
+  summarise(
+    total_count = sum(count, na.rm = TRUE),
+    mean_count = mean(count, na.rm = TRUE),
+    median_count = median(count, na.rm = TRUE),
+    sd_count = sd(count, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+veg_species_stats
+``` 
+
+
+### Vegetation B
+```{r}
+veg_env_stats <- veg %>% 
+  group_by(species, dune_env, year) %>% 
+  summarise(
+    total_count = sum(count, na.rm = TRUE),
+    mean_count = mean(count, na.rm = TRUE),
+    median_count = median(count, na.rm = TRUE),
+    sd_count = sd(count, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+veg_env_stats
+```
+
+### Sediment
+
+```{r}
+sed_env_stats <- sed %>%
+  group_by(environment, year) %>%
+  summarise(
+    mean_mean_phi = mean(mean_phi, na.rm = TRUE),
+    median_mean_phi = median(mean_phi, na.rm = TRUE),
+    sd_mean_phi = sd(mean_phi, na.rm = TRUE),
+    min_mean_phi = min(mean_phi, na.rm = TRUE),
+    max_mean_phi = max(mean_phi, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sed_env_stats
+```
+
+:::
+
+
+
+## Data Visualizations - Topography
+
+::: {.panel-tabset}
+
+### Profile Plots
+```{r}
+ggplot(topo, aes(x = distance, y = elevation, color = factor(year), group = factor(year))) +
+  geom_line() +
+  facet_wrap(~ factor(line), scales = "free_x") +
+  scale_x_continuous(
+    limits = c(0, 90),
+    breaks = seq(0, 90, by = 10)) +
+  labs(
+    title = "Topographic profiles by Line and Year",
+    x = "Distance",
+    y = "Elevation",
+    color = "Year"
+  ) +
+  theme_bw()
+```
+
+### Boxplot A
+
+```{r}
+ggplot(topo, aes(x = factor(year), y = elevation, fill = factor(year))) +
+  geom_boxplot() +
+  labs(
+    title = "Elevation distributions by Year",
+    x = "Year",
+    y = "Elevation",
+    fill = "Year"
+  ) +
+  theme_bw()
+```
+
+### Boxplot B
+
+```{r}
+ggplot(topo, aes(x = factor(line), y = elevation, fill = factor(line))) +
+  geom_boxplot() +
+  labs(
+    title = "Elevation distributions by Line",
+    x = "Line",
+    y = "Elevation",
+    fill = "Line"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+### Boxplot C
+
+```{r}
+ggplot(topo, aes(x = factor(environment), y = elevation, fill = factor(environment))) +
+  geom_boxplot() +
+  labs(
+    title = "Elevation distributions by Environment",
+    x = "Environment",
+    y = "Elevation",
+    fill = "Environments"
+  ) +
+  theme_bw()
+```
+
+:::
+
+
+
+## Data Visualizations - Vegetation
+
+::: {.panel-tabset}
+
+### Columns A  
+
+```{r}
+veg %>% 
+  group_by(year, species) %>% 
+  summarise(total_count = sum(count, na.rm = TRUE), .groups = "drop") %>% 
+  complete(year, species, fill = list(total_count = 0)) %>% 
+  ggplot(aes(x = fct_reorder(species, total_count, .fun = sum), y = total_count, fill = factor(year))) +
+  geom_col(position = position_dodge(width = 0.9), width = 0.8) +
+  coord_flip() +
+  labs(
+    title = "Individual Vegetation Species Counts",
+    x = NULL,
+    y = "Total Count",
+    fill = "Year"
+  ) +
+  theme_bw()
+```
+
+### Columns B
+
+```{r}
+veg %>% 
+  group_by(year, dune_env, species) %>% 
+  summarise(total_count = sum(count, na.rm = TRUE), .groups = "drop") %>% 
+  complete(year, dune_env, species, fill = list(total_count = 0)) %>% 
+  mutate(dune_env = factor(dune_env, levels = c("Front", "Top", "Back"))) %>% 
+  ggplot(aes(x = fct_reorder(species, total_count, .fun = sum), y = total_count, fill = factor(year))) +
+  geom_col(position = position_dodge(width = 0.9), width = 0.8) +
+  coord_flip() +
+  facet_wrap(~ dune_env) +
+  labs(
+    title = "Individual Vegetation Species in Dune Environments",
+    x = NULL,
+    y = "Total Count",
+    fill = "Year"
+  ) +
+  theme_bw()
+```
+
+### Boxplot
+
+```{r}
+ggplot(veg, aes(x = factor(year), y = count, fill = factor(year))) +
+  geom_boxplot() +
+  facet_wrap(~ factor(line)) +
+  labs(title = "Vegetation Species Counts by Line", 
+       x = "Year", 
+       y = "Vegetation Count", 
+       fill = "Year") +
+  theme_bw()
+```
+
+:::
+
+
+## Data Visualizations - Sediment
+
+::: {.panel-tabset}
+
+### Boxplot A
+
+```{r}
+ggplot(sed, aes(x = factor(year), y = mean_phi, fill = factor(year))) +
+  geom_boxplot() +
+  scale_y_reverse() +
+  labs(title = "Mean Grain Size by Year", 
+       x = "Year", 
+       y = "Grain Size (ϕ, smaller = coarser)", 
+       fill = "Year") +
+  theme_bw()
+```
+### Boxplot B
+
+
+```{r}
+ggplot(sed, aes(x = factor(line), y = mean_phi, fill = factor(year))) +
+  geom_boxplot() +
+  scale_y_reverse() +
+  labs(title = "Mean Grain Size by Line", 
+       x = "Line", 
+       y = "Grain Size (ϕ, smaller = coarser)", 
+       fill = "Year") +
+  theme_bw()
+```
+### Boxplot C
+
+```{r}
+ggplot(sed, aes(x = environment, y = mean_phi, fill = factor(year))) +
+  geom_boxplot() +
+  scale_y_reverse() +
+  labs(title = "Mean Grain Size by Environment", 
+       x = "Line", 
+       y = "Grain Size (ϕ, smaller = coarser)", 
+       fill = "Year") +
+  theme_bw()
+```
+
+:::
+
+
+## Week 1 Analysis Questions
+::: {.panel-tabset}
+
+### Topography
+
+Answer the following in complete sentences and reference your figures or statistics where appropriate.
+
+1. Which year has the higher mean elevation, and how large is the difference?
+2. Which line appears to have the greatest elevation variability, and how can you tell from your statistics or plots?
+3. Based on your profile plots, do the data suggest topographic change between years? Describe where along the profile these changes occur.
+4. Are there visible differences between beach and dune environments? What characteristics distinguish them?
+5. Which figures best represent the overall structure of the landscape, and what key patterns do they show?
+
+
+### Vegetation
+
+Answer the following in complete sentences and reference your figures or statistics where appropriate.
+
+1. Which vegetation types are most abundant, and how is this reflected in your summary statistics?
+2. Do total vegetation counts differ between years? Describe the pattern you observe.
+3. Do some lines appear more densely vegetated than others? What evidence supports your answer?
+4. Are there species that appear only in one year or are especially dominant in one year? What might this suggest about vegetation patterns?
+
+
+### Sediment
+
+Answer the following in complete sentences and reference your figures or statistics where appropriate.
+
+1. Does mean grain size differ between years? Describe the magnitude and direction of any difference.
+2. Do some lines appear consistently coarser or finer than others? How do your results support this?
+3. Does the grain-size distribution shift between years, or does it remain relatively consistent?
+4. Compare sediment characteristics between beach and dune environments. Which appears coarser, what evidence supports this, and what processes might explain the pattern?
+
+:::
+
+

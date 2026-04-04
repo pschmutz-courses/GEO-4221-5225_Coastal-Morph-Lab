@@ -1,0 +1,362 @@
+---
+title: "Coastal Beach-Dune Research Project: Vegetation Worksheet"
+subtitle: "Week 2: Regression Analysis"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Project Setup
+
+```{r}
+#| echo: false
+# Load analysis packages
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+Import your data
+
+```{r}
+veg_url <- "https://docs.google.com/spreadsheets/d/11qvEa_amZzZctyAdhe0_E9juVbCd8wZ8HyKMLPY-8pQ/edit?usp=sharing" 
+
+veg <- gsheet2tbl(veg_url) 
+```
+
+  - [Open Vegetation Data](`r veg_url`)  # link to your data 
+
+
+<br>
+The Vegetation dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `plot` - Plot number along dune profile where vegetation was observed
+- `distance` - Cross-shore distance from waterline of plot location where vegetation was observation 
+- `species` - Species of vegetation observed per plot
+- `count` - Number of vegetation observed per species
+- `dune_env` - Dune environment (back, top, or front) of plot where vegetation was observed 
+
+<br>
+```{r}
+#| echo: false
+# This chunk provides code necessary for your analysis. You don't need to worry about code in this chunk, but feel free to look through it and ask questions if you have any!
+
+source("formatting_functions.R") # load custom function for formatting regression tables
+
+```
+<br>
+
+## Week 2 Goal
+Use statistical models to test whether the differences observed in Week 1 are meaningful.
+
+
+## Regressional Analysis w/ Plots: 
+### Temporal Change (Year)
+
+```{r}
+# Model 1: Overall change in vegetation abundance between years
+
+lm_year <- lm(count ~ factor(year), data = veg)
+tidy_lm_table(lm_year)
+```
+
+
+```{r}
+# Model 1 Plot:
+ggplot(veg, aes(x = factor(year), y = count, fill = factor(year))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Year",
+    y = "Vegetation Count",
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. What do your results suggest about how vegetation is responding to changes in the coastal environment over time? Discuss, in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+### Along-Shore Spatial Change (Profile Lines)
+
+```{r}
+# Model 2a: Differences in vegetation abundance among profile line transects
+
+lm_line <- lm(count ~ factor(line), data = veg)
+tidy_lm_table(lm_line)
+```
+<br>
+Anytime you have more than two levels of data -- there are six profile lines -- you always need to consider post-hoc tests after an ANOVA to determine which groups (profile lines) differ from each other. 
+
+You only need to run post-hoc tests if your p-value is < 0.05. If your ANOVA is not significant, you can stop after the ANOVA and conclude that there are no significant differences among groups (profile lines).
+
+In your case, do you need to run a Tukey post-hoc test to determine which profile lines differ from each other? Why or why not?
+
+If you do need to run a post-hoc test, you can use the `TukeyHSD()` function in R. This will give you  comparisons between all profile lines and indicate which pairs are significantly different from each other.
+
+  - Example code for Tukey post-hoc test to add to your code chunk after the ANOVA: 
+  
+      - tukey_line <- TukeyHSD(what you named your ANOVA model here)
+      - tidy_aov_table(tukey_line)
+<br>
+
+```{r}
+# Model 2a Plot:
+
+ggplot(veg, aes(x = factor(line), y = count, fill = factor(line))) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Vegetation Count",
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+<br>
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. What do your results suggest about along-shore variation in the dune system (represented by profile lines) responds ecologically? Discuss, in the context of coastal geomorphology and associated processes, using evidence from your regression analysis and plot.
+
+       - Hint: Pay attention to which predictors (terms) show the strongest statistical signal along with overall model performance and if you need to perform a post-hoc test.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+
+
+```{r}
+# Model 2b: Changes in vegetation count by year and profile lines
+
+lm_year_line <- lm(count ~ factor(year) + factor(line), data = veg)
+tidy_lm_table(lm_year_line)
+```
+
+```{r}
+# Model 2b Plot:
+
+ggplot(veg, aes(x = factor(line), y = count, color = factor(year), group = year)) +
+  stat_summary(fun = mean, geom = "line") +
+  stat_summary(fun = mean, geom = "point") +
+  labs(color = "Year") +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Vegetation Count (mean)",
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 20, by = 2)) +
+  theme_bw()
+```
+
+<br>
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does vegetation abundance (count) across transects (lines) vary by year, or does the model indicate that certain transects experience greater year-to-year changes?
+
+      - Hint: Pay attention to which predictors (terms) show the strongest statistical signal along with overall model performance and if you need to perform a post-hoc test.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. How do your results help explain the along-shore spatial (lines) patterns of vegetation across the dune system over time? Discuss in the context of coastal geomorphology and associated processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+
+### Cross-shore Spatial Change (Distance from Road & Dune Environment Zonation)
+
+```{r}
+# Model 3a: Change sin vegetation abundance across distance from the road?
+
+lm_distance <- lm(count ~ distance, data = veg)
+tidy_lm_table(lm_distance)
+```
+
+
+```{r}
+# Model 3a Plot:
+ggplot(veg, aes(x = distance, y = count)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Distance from Road",
+    y = "Vegetation Count",
+  ) +
+  scale_y_continuous(
+    limits = c(0, 70),
+    breaks = seq(0, 70, by = 10)) +
+  theme_bw()
+```
+<br>
+Using the results of the regression analysis and plot, answer the following: NEED TO UPDATE QUESTIONS
+
+  1. Does vegetation abundance (count) change across distance from the road? 
+
+      - Hint: Consider model performance. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results suggest about how vegetation responds ecologically to cross-shore spatial gradients within the dune system? Discuss, in the context of coastal geomorphology and associated processes.  
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+```{r}
+# Model 3b: Differences in vegetation abundance with dune environments (front, top, back)
+
+lm_env <- lm(count ~ dune_env, data = veg)
+tidy_lm_table(lm_env)
+```
+
+```{r}
+# Model 3b Plot:
+veg$dune_env <- factor(veg$dune_env, levels = c("Back", "Top", "Front"))  # reorder dune env for plotting
+
+ggplot(veg, aes(x = dune_env, y = count, fill = dune_env)) +
+  geom_boxplot() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Dune Environment",
+    y = "Vegetation Count",
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+<br>
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does vegetation abundance (count) differ across dune environments (front, top, back)? 
+
+      - Hint: Pay attention to which predictors (terms) show the strongest statistical signal along with overall model performance and if you need to perform a post-hoc test.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results suggest about how different spatial zones respond ecologically within the dune system? Discuss, in the context of coastal geomorphology and associated processes.  
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+<br>
+
+```{r}
+# Model 4c: Relationship between vegetation abundance and distance from the shoreline change by dune environment?
+lm_distance_env <- lm(count ~ distance + dune_env, data = veg)
+tidy_lm_table(lm_distance_env)
+```
+
+```{r}
+# Model 4c Plot:
+
+ggplot(veg, aes(x = distance, y = count, color = dune_env)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Distance from Road",
+    y = "Vegetation Count",
+    color = "Dune Environment"
+  ) +
+  facet_wrap(~ dune_env, scales = "free_x") +
+  scale_y_continuous(
+    limits = c(0, 70),
+    breaks = seq(0, 70, by = 10)) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+<br>
+Using the results of the regression analysis and plot, answer the following: NEED TO UPDATE QUESTIONS
+
+  1. Does the relationship between vegetation abundance (count) and distance from the road differ across dune environments (front, top, back)? 
+
+      - Hint: Consider whether a post-hoc test is needed.
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do your results suggest about how vegetation responds ecologically to cross-shore spatial gradients within the dune system? Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+    
+<br>
+
+
+### Dune Ecology
+```{r}
+# Model 5: Differences in vegetation abundance with dune environments (front, top, back) in context to species
+
+lm_env_species <- lm(count ~ dune_env + species, data = veg)
+tidy_lm_table(lm_env_species)
+```
+
+```{r}
+# Model 5 Plot:
+
+veg %>%
+  group_by(dune_env, species) %>%
+  summarise(mean_count = mean(count), .groups = "drop") %>%     # this code calculates the mean count of vegetation for each species and drops any species that are not present in a given dune environment
+  
+ggplot(aes(x = factor(species, levels = rev(sort(unique(species)))),
+           y = mean_count, fill = dune_env)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Your Plot Title",  # change this to a title that describes your figure 
+    x = "Species",
+    y = "Vegetation Count (mean)",
+    color = "Dune Environment"
+  ) +
+  facet_wrap(~ dune_env, scales = "free_x") +
+  coord_flip() + # flips plot to horizontal bars for better visualization of species names
+  scale_x_discrete(labels = \(x) stringr::str_wrap(x, width = 20)) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+
+<br>
+Using the results of the regression analysis (count ~ dune_env * species), answer the following:
+
+  1. Does the relationship between species and vegetation abundance vary across dune environments? Discuss, in the context of coastal geomorphology and associated processes, what your results suggest about how different species respond to environmental gradients within the dune system.
+
+      - Hint: Pay attention to which predictors (terms) show the strongest statistical signal along with overall model performance and if you need to perform a post-hoc test.
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do your results imply about the role of vegetation in shaping dune morphology? Discuss whether vegetation patterns across the dune environment (front, top, back) are likely driving geomorphic structure, or responding to it.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+
+
+## Next: Week 3 Analysis -- NEED TO UPDATE
+
+Next week, you will build on your initial analysis by using statistical models (e.g., t-tests, ANOVA, and regression) to evaluate whether the differences you observed in Week 1 are statistically meaningful. 
+
+Your interpretations in Week 1 were based on descriptive statistics and visual analysis. In Week 2, you will extend this work by applying statistical tests to determine whether the patterns you identified represent real differences in the data or are likely due to variability. You will also create figures that support and help communicate the results of your statistical analyses, linking your quantitative results back to the patterns you observed in Week 1.
+
+The goal of this step is to move beyond identifying patterns to evaluating and interpreting whether those patterns are supported by the data.

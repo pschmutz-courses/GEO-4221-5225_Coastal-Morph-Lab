@@ -1,0 +1,227 @@
+---
+title: "Coastal Beach-Dune Research Project: Topography Worksheet"
+subtitle: "Week 2: Regression Analysis"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Project Setup
+
+```{r}
+#| echo: false
+# Loading analysis packages
+library(tidyverse)
+library(broom)
+library(gsheet)
+```
+
+Import your data
+
+```{r}
+topo_url <- "https://docs.google.com/spreadsheets/d/1RFOzhIWMBNk9U5AYqOhYQ9QA82Wa4P6nsk_9wO8jGaI/edit?usp=sharing"  
+
+topo <- gsheet2tbl(topo_url) 
+```
+
+  - [Open Topography Data](`r topo_url`)
+  
+<br>
+The Topography dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `elevation` - Numerical elevation value of beach-dune environment
+- `distance` - Cross-shore distance from waterline along the profile 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+
+```{r}
+#| echo: false
+source("formatting_functions.R")
+```
+
+
+## Week 2 Goal
+Use statistical models to test whether the differences observed in Week 1 are meaningful.
+
+
+## Staistial Analysis: 
+
+### Anaysis of Variance - ANOVA
+#### Compare elevation between years
+
+```{r}
+aov_year <- aov(elevation ~ year, data = topo)
+tidy_aov_table(aov_year)
+```
+<br>
+Using the results of of your ANOVA (elevation ~ year), answer the following question:
+
+  - Does your model show a significant change in beach elevation over the past year? Yes/No, Why? Discuss in context to geomorphology and coastal processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+#### Compare elevation among environments
+
+```{r}
+aov_env <- aov(elevation ~ environment, data = topo)
+tidy_aov_table(aov_env)
+```
+<br>
+Using the results of of your ANOVA (elevation ~ environment), answer the following question:
+
+  - Did your data show that beach and dune environments differ significantly in elevation? Yes/No, Why? Discuss in context to geomorphology and coastal processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+#### Compare elevation among profile lines
+
+```{r}
+aov_line <- aov(elevation ~ factor(line), data = topo)
+tidy_aov_table(aov_line)
+```
+<br>
+Anytime you have more than two levels of data -- there are six profile lines -- you always need to consider post-hoc tests after an ANOVA to determine which groups (profile lines) differ from each other. 
+
+You only need to run post-hoc tests if your p-value is < 0.05. If your ANOVA is not significant, you can stop after the ANOVA and conclude that there are no significant differences among groups (profile lines).
+
+In your case, do you need to run a Tukey post-hoc test to determine which profile lines differ from each other? Why or why not?
+
+If you do need to run a post-hoc test, you can use the `TukeyHSD()` function in R. This will give you  comparisons between all profile lines and indicate which pairs are significantly different from each other.
+
+  - Example code for Tukey post-hoc test to add to your code chunk after the ANOVA: 
+  
+      - tukey_line <- TukeyHSD(what you named your ANOVA model here)
+      - tidy_aov_table(tukey_line)
+  
+  
+Using the results of of your ANOVA (elevation ~ line), answer the following:
+
+  1.  Do the beach profile lines differ significantly in elevation within the UWF Beach Property? Yes/No, Why? Discuss in context to geomorphology and coastal processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. If the ANOVA was significant showing differences between lines, which profile lines differ from each other based on the post-hoc test?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+<br>
+
+#### Compare elevation among profile lines and years together - Two-way ANOVA
+
+```{r}
+aov_year_line <- aov(elevation ~ year * factor(line), data = topo)
+tidy_aov_table(aov_year_line)
+```
+<br>
+Using the results of the two-way ANOVA (elevation ~ year * line), answer the following:
+
+  1. Did your two-way ANOVA model indicate significant differences in elevation based on the interaction of line and year -- year:factor(line) p-value? 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on these results, what can you infer about the spatial and temporal variability of the beach profile? Discuss from the perspective of geomorphology and coastal processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+<br>
+
+#### Compare environment and years together - Two-way ANOVA
+
+```{r}
+aov_year_line_env <- aov(elevation ~ year * environment, data = topo)
+tidy_aov_table(aov_year_line_env)
+```
+<br>
+Using the results of the two-way ANOVA (elevation ~ year * environment), answer the following:
+
+  1. Are there significant differences in elevation based on the interaction of year and environment -- year:environment p-value?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. Do either of these factors show a significantly influence on elevation based on the interaction model? Yes/No. If yes, which factor(s)?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  3. Based on these results, what can you infer about the spatial and temporal variability of the beach profile? Discuss from the perspective of geomorphology and coastal processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+<br>
+
+### Linear Regression
+#### Model: Elevation as a function of distance, year, and environment
+
+```{r}
+mod <- lm(elevation ~ distance + year + environment, data = topo)
+tidy_lm_table(mod)
+
+topo$pred <- predict(mod)     # adding predicted values calculated from model 1 to the data for plotting in the figure
+```
+
+
+#### Plotting linear regression model
+
+```{r}
+ggplot(topo, aes(x = distance, y = elevation)) +
+  geom_point(aes(color = factor(year)), size = 0.75, alpha = 0.5) +
+  geom_line(
+    aes(
+      y = pred,
+      color = factor(year),
+      linetype = environment,
+    ),
+    linewidth = 1.5
+  ) +
+  labs(
+    title = "Model 1: elevation ~ distance + year + environment",
+    x = "Distance",
+    y = "Elevation"
+  ) +labs(
+  color = "Year",
+  linetype = "Environment"
+  ) +
+  scale_x_continuous(
+    limits = c(0, 90),
+    breaks = seq(0, 90, by = 10)
+  ) +
+  theme_bw()
+
+```
+
+
+
+
+#### Linear Regression Questions:
+
+  1. What does the model suggest about how elevation changes as you move across the landscape from the waterline inland (distance)? Does this relationship differ between years or environments? Discuss in context to geomorphology and coastal processes. -- use explanation from both the model output and the figure to support your answer.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What other important environmental factors are missing from this model? In other words, what additional data would help better explain the relationship between elevation and distance from the shoreline over time?
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Next: Week 3 Analysis
+Next week, you will build on your initial analysis by using statistical models (e.g., t-tests, ANOVA, and regression) to evaluate whether the differences you observed in Week 1 are statistically meaningful. 
+
+Your interpretations in Week 1 were based on descriptive statistics and visual analysis. In Week 2, you will extend this work by applying statistical tests to determine whether the patterns you identified represent real differences in the data or are likely due to variability. You will also create figures that support and help communicate the results of your statistical analyses, linking your quantitative results back to the patterns you observed in Week 1.
+
+The goal of this step is to move beyond identifying patterns to evaluating and interpreting whether those patterns are supported by the data.

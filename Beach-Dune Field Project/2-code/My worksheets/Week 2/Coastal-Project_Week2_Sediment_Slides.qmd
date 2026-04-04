@@ -1,0 +1,445 @@
+---
+title: "Beach-Dune Research Project: Sediment"
+subtitle: "Week 2: Regression Analysis"
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+format: 
+  revealjs:
+    code-annotations: hover
+    code-overflow: wrap
+    theme: simple
+    embed-resources: true
+    slide-number: false
+    width: 1600
+    height: 900
+    df-print: paged
+    html-math-method: katex
+#title-slide-attributes: 
+    #data-background-image: https://github.com/samanthaseals/STA6232/blob/main/lectures/images/title.png?raw=true
+    #data-background-size: contain 
+editor: source
+pdf-separate-fragments: true
+---
+
+
+## Overall Research Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives. <br>
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+## Project Setup
+::: {.panel-tabset}
+
+## Loading analysis packages
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+library(emmeans)
+```
+
+## Import Data
+
+```{r}
+sed_url <- "https://docs.google.com/spreadsheets/d/139THhRtNb319ZOuujJVvqTnETv1QW3TmOXqtLF-XKLI/edit?usp=sharing" 
+
+sed <- gsheet2tbl(sed_url) 
+```
+
+  - [Open Sediment Data](`r sed_url`) # link to your data 
+  
+
+## Dataset Description
+The Sediment dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `sample` - Sample number along beach-dune profile where sediment was collected
+- `mean_phi` - Mean phi (sediment size) value calculated during sieve analysis
+- `distance` - Cross-shore distance from road of sample location where sediment was collected 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+
+:::
+
+```{r}
+#| echo: false
+source("https://raw.githubusercontent.com/CGMlabUWF/teaching/refs/heads/main/formatting_functions.R")  # this code is for formatting regression tables
+
+```
+
+
+## Week 2 Goal
+Use statistical regression models to test whether the differences observed in Week 1 are meaningful. 
+
+
+## Temporal Change (Year)  
+::: {.subtitle}
+Model 1: Overall change in sediment characteristics between years
+
+::: {.panel-tabset}
+
+### Regression Model
+
+```{r}
+#| eval: false
+m1 <- lm(mean_phi ~ factor(year), data = sed)
+tidy_lm_table(m1)
+```
+
+### Figure Plot
+
+```{r}
+#| eval: false
+ggplot(sed, aes(x = factor(year), y = mean_phi, fill = factor(year))) +  geom_boxplot() +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Year",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. Does your model indicated a statistically significant difference in mean phi between 2025 and 2026? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Similar question but more environmentally focused. What do your results suggest about how sediment characteristics are changing over time? Discuss in the context of coastal geomorphology and associated processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+
+## Along-Shore Spatial Change (Profile Lines)
+::: {.subtitle}
+Model 2a: Differences in sediment structure for each profile line transects
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m2a <- lm(mean_phi ~ factor(line), data = sed)
+tidy_lm_table(m2a)
+```
+
+Anytime you have more than two levels of data -- there are six profile lines -- you always need to consider post-hoc tests to determine which groups (profile lines) differ from each other. You only run a post-hoc test if your p-value is < 0.05.  
+
+  - Example code using the `emmeans` package in R to perform a post-hoc. Add at the end of your code chunk if necessary 
+  
+      - posthoc <- emmeans(*your model*, pairwise ~ *your variable* | *second variable if you have one*, adjust = "tukey")$contrasts %>% tidy()
+      - posthoc_tidy_table(posthoc, model = *your model*)
+  
+
+### Figure Plot
+
+```{r}
+#| eval: false
+ggplot(sed, aes(x = line, y = mean_phi)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+  ) +
+  scale_x_continuous(
+    breaks = seq(1, 6, by = 1)) +  
+  theme_bw() +
+  theme(legend.position = "none") 
+
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicated a statistically significant difference in mean phi between profile lines? 
+
+       - Hint: Consider model performance -- p-values -- for each component (term) within the model. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Similar question but more environmentally focused. What do your results suggest about how sediment characteristics are changing across the beach-dune system? Discuss in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+## Along-Shore Spatial Change (Profile Lines)
+::: {.subtitle}
+Model 2b: Changes in vegetation count by year and profile lines
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m2b <- lm(mean_phi ~ factor(line) + factor(year), data = sed)
+car::Anova(m2b, type = "III")  # this code is for evaluating the interaction of line and year
+tidy_lm_table(m2b)
+```
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(sed, aes(x = line, y = mean_phi, color = factor(year))) +
+  geom_point(position = position_dodge(width = 0.25)) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Profile Line",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+  ) +
+  scale_x_continuous(
+    breaks = seq(1, 6, by = 1)) +  
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between grain size and line and year?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on your results, discuss how the along-shore spatial patterns of sediment characteristics are changing over time in the context of coastal geomorphology and associated processes. 
+  
+      - Consider the model estimates for line and year from the tidy output table.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+:::
+:::
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+::: {.subtitle}
+Model 3a: Differences in sediment characteristics associated to beach-dune environments
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3a <- lm(mean_phi ~ factor(environment), data = sed)
+tidy_lm_table(m3a)
+
+```
+
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(sed, aes(x = environment, y = mean_phi, fill = environment)) +
+  geom_boxplot() +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Environment",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+  ) +
+  theme_bw() +
+  theme(legend.position = "none") 
+```
+
+### Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant difference in mean phi between beach and dune environments?
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results imply about the the cross-shore spatial patterns of sediment characteristics of the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes. 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+::: 
+:::
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+::: {.subtitle}
+Model 3b: Changes in sediment structure with distance from the road
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3b <- lm(mean_phi ~ distance, data = sed)
+tidy_lm_table(m3b)
+
+```
+
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(sed, aes(x = distance, y = mean_phi)) +
+  geom_point() +
+  scale_y_reverse() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Distance from Road",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+  ) +
+  scale_x_continuous(
+    limits = c(0, 90),
+    breaks = seq(0, 90, by = 10)) +
+  theme_bw()
+```
+
+### Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does sediment structure show a statistically significant change across the beach-dune environment -- from the road to waterline? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results imply about the the cross-shore spatial patterns of sediment characteristics of the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+::: {.subtitle}
+Model 3c: Relationship between sediment characteristics based on distance by year?
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3c <- lm(mean_phi ~ distance + factor(year), data = sed)
+tidy_lm_table(m3c)
+
+
+```
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(sed, aes(x = distance, y = mean_phi, color = factor(year))) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Distance from Road",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+    color = "Year"
+  ) +
+  scale_x_continuous(
+    limits = c(0, 90),
+    breaks = seq(0, 90, by = 10)) +
+  theme_bw() 
+
+```
+
+### Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant relationship between sediment characteristics and distance from the road after accounting for year?
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do the results of your model suggest about the cross-shore relationship of sediment size between years at the UWF Beach Property? Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+:::
+:::
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+::: {.subtitle}
+Model 3d: Change in sediment characteristics between years and environments
+
+::: {.panel-tabset}
+
+### Regression Model
+```{r}
+#| eval: false
+m3d <- lm(mean_phi ~ distance + factor(environment) + factor(year), data = sed)
+tidy_lm_table(m3d)
+
+```
+
+### Figure Plot
+```{r}
+#| eval: false
+ggplot(sed, aes(x = distance, y = mean_phi, color = factor(environment))) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ factor(year)) +
+  scale_y_reverse() +
+  labs(
+    title = "Your Plot Title",  #change this to a title that describes your figure 
+    x = "Distance from Road",
+    y = "Grain Size (ϕ, smaller = coarser)", 
+    color = "Environment"
+  ) +
+  theme_bw() 
+```
+
+
+### Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model indicate a statistically significant relationship between sediment characteristics and distance from the road after accounting for year and environment?
+  
+        - Hint: Consider model performance for each term (distance, environment, year).
+  
+  <!-- Answer Below, Delete this statement when done.-->  
+  
+  2. Based on your results, outline the cross-shore relationship of sediment size between years and environments at the UWF Beach Property. Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->  
+  
+  3. This is not a stats question, but notice in the plot between 40 and 50 from the road, there is a difference in environment category here. What do you think is going within the spatial zone over time? What might be causing this pattern shift from beach in 2025 to dune in 2026? 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+:::
+:::
+
+
+
+## Next Week (Week 3): Creating Engaging Data Visualizations
+Next week, you will shift your focus toward designing spatially meaningful and visually engaging data visualizations that communicate the patterns you have been exploring over the past two weeks.
+
+Building on your descriptive analysis (Week 1) and statistical testing (Week 2), you will create maps and figures that not only display your results, but also tell a clear and compelling story about your data. This includes thinking carefully about spatial context, symbolization, color choices, and layout to ensure your visuals are both accurate and engaging.
+
+The goal of this step is to move beyond analysis and into effective communication, transforming your results into visuals that are clear, meaningful, and even a little fun.

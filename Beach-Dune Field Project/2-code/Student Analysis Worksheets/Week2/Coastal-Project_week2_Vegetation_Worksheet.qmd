@@ -1,0 +1,260 @@
+---
+title: "Beach-Dune Research Project: Vegetation Worksheet"
+subtitle: "Week 2: Regression Analysis"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Overall Research Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives. <br>
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+## Project Setup
+### Loading analysis packages
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+library(emmeans)
+```
+
+### Import Data
+
+```{r}
+veg_url <- "https://docs.google.com/spreadsheets/d/11qvEa_amZzZctyAdhe0_E9juVbCd8wZ8HyKMLPY-8pQ/edit?usp=sharing" 
+
+veg <- gsheet2tbl(veg_url) 
+
+veg$dune_env <- factor(veg$dune_env, levels = c("Back", "Top", "Front"))  # reorder dune env for plotting
+
+```
+
+  - [Open Vegetation Data](`r veg_url`)  # link to your data 
+
+### Dataset Description
+The Vegetation dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `plot` - Plot number along dune profile where vegetation was observed
+- `distance` - Cross-shore distance from waterline of plot location where vegetation was observation 
+- `species` - Species of vegetation observed per plot
+- `count` - Number of vegetation observed per species
+- `dune_env` - Dune environment (back, top, or front) of plot where vegetation was observed 
+
+
+```{r}
+#| echo: false
+source("https://raw.githubusercontent.com/CGMlabUWF/teaching/refs/heads/main/formatting_functions.R")  # this code is for formatting regression tables
+
+```
+
+
+## Week 2 Goal
+Use statistical regression models to test whether the differences observed in Week 1 are meaningful. 
+
+
+## Temporal Change (Year)  
+### Model 1: Overall change in vegetation abundance between years
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 1 Analysis Questions
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. What do your results suggest about how vegetation is responding to changes in the coastal environment over time? Discuss, in the context of coastal geomorphology and associated processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Along-Shore Spatial Change (Profile Lines)
+### Model 2a: Differences in vegetation abundance among profile line transects
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 2a Analysis Questions
+Using the results of the regression analysis and plot, answer the following: 
+
+  1. What do your results suggest about along-shore variation in the dune system (represented by profile lines) responds ecologically? Discuss, in the context of coastal geomorphology and associated processes, using evidence from your regression analysis and plot.
+
+       - Hint: Consider performance -- p-values -- for each component (term) within the model.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Along-Shore Spatial Change (Profile Lines)
+### Model 2b: Changes in vegetation count by year and profile lines
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 2b Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1.Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between vegetation abundance and line and year?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on your results, discuss how the along-shore spatial patterns of vegetation abundance is changing over time in the context of coastal geomorphology and associated processes. 
+  
+      - Consider the model estimates for line and year from the tidy output table.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+
+## Cross-shore Spatial Change (Distance & Dune Environment)
+### Model 3a: Changes in vegetation abundance across distance from the road?
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3a Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does vegetation abundance (count) change across distance from the road? 
+
+      - Hint: Consider model performance. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results suggest about how vegetation responds ecologically to cross-shore spatial gradients within the dune system? Discuss, in the context of coastal geomorphology and associated processes.  
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+### Model 3b: Differences in vegetation abundance with dune environments (front, top, back)
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3b Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does vegetation abundance (count) differ across dune environments (front, top, back)? 
+
+      - Hint: Pay attention to which predictors (terms) show the strongest statistical signal along with overall model performance and if you need to perform a post-hoc test.
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your results suggest about how different spatial zones respond ecologically within the dune system? Discuss, in the context of coastal geomorphology and associated processes.  
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+### Model 3c: Relationship between vegetation abundance and distance from the shoreline and dune environment
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3c Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between vegetation abundance and cross-shore distance and dune environment?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do your results suggest about how vegetation responds ecologically to cross-shore spatial gradients within the dune system? Discuss, in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Dune Ecology
+### Model 4: Differences in vegetation abundance with dune environments (front, top, back) in context to species
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 4 Anaylsis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Do your results (model + plot) support the idea of distinct vegetation zones across the dune system (front, top, back)? Explain your reasoning.
+        
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on the model results, do vegetation counts differ among dune environments, and are there any species that show significant differences in abundance?
+
+        - Hint: Focus on the p-values and estimates for dune environment and species terms.
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  3. Coastal dune systems typically exhibit clear vegetation zonation. Why might your results not show strong differences among environments?
+  
+        - Things to consider: generalist vs. specialist species, species occurring across multiple zones, and overall driving processes and conditions that occur across the dune system.
+  
+  <!-- Answer Below, Delete this statement when done.-->

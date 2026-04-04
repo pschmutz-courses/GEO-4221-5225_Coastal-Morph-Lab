@@ -1,0 +1,159 @@
+---
+title: "Coastal Beach-Dune Research Project: Topography Worksheet"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: false
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Research Project - Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives.
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+
+## Research Learning Goals 
+
+By the end of this assignment, you should be able to:
+
+  1. Summarize coastal beach & dune data using descriptive statistics.
+  2. Apply statistical tests to evaluate change in beach-dune environments between years and between profile lines.
+  3. Interpret statistical output in a coastal geomorphology context.
+  4. Communicate environmental change using effective figures.
+
+
+## Project Data
+
+The Topography dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `elevation` - Numerical elevation value of beach-dune environment
+- `distance` - Cross-shore distance from waterline along the profile 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+
+## Project (Analysis) Setup 
+
+Load analysis packages
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+Import your data
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+Inspect the data
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+
+## Week 1: Descriptive Statistics and Visualization
+
+## Descriptive Statistics
+### Descriptive Statistics by Year
+
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+### Descriptive Statistics by Profie Line by Year
+
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+### Descriptive statistics by Environment per year
+
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+
+
+## Data Visualizations - Sediment
+
+### Profile Plots
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+### Boxplot A
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+### Boxplot B
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+### Boxplot C
+```{r}
+# insert code here -- delete this after you insert code
+
+```
+
+
+
+## Week 1 Analysis Questions
+Answer the following in complete sentences and reference your figures or statistics where appropriate.
+
+1. Which year has the higher mean elevation, and how large is the difference?
+
+<!-- Answer Here, Delete when done.-->
+
+2. Which line appears to have the greatest elevation variability, and how can you tell from your statistics or plots?
+
+<!-- Answer Here, Delete when done.-->
+
+3. Based on your profile plots, do the data suggest topographic change between years? Describe where along the profile these changes occur.
+
+<!-- Answer Here, Delete when done.-->
+
+4. Are there visible differences between beach and dune environments? What characteristics distinguish them?
+
+<!-- Answer Here, Delete when done.-->
+
+5. Which figures best represent the overall structure of the landscape, and what key patterns do they show?
+
+<!-- Answer Here, Delete when done.-->
+
+
+
+## Next Steps: Week 2 Analysis
+
+Next week, you will build on your initial analysis by using statistical models (e.g., t-tests, ANOVA, and regression) to evaluate whether the differences you observed in Week 1 are statistically meaningful. 
+<div class="spacer-sm">&nbsp;</div>
+
+Your interpretations in Week 1 were based on descriptive statistics and visual analysis. In Week 2, you will extend this work by applying statistical tests to determine whether the patterns you identified represent real differences in the data or are likely due to variability. You will also create figures that support and help communicate the results of your statistical analyses, linking your quantitative results back to the patterns you observed in Week 1.
+<div class="spacer-sm">&nbsp;</div>
+
+The goal of this step is to move beyond identifying patterns to evaluating and interpreting whether those patterns are supported by the data.

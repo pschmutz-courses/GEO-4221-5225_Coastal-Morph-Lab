@@ -1,0 +1,227 @@
+---
+title: "Beach-Dune Research Project: Topography Worksheet"
+subtitle: "Week 2: Regression Analysis"
+author: "Your Name Here"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    df-print: paged
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: true
+---
+
+## Overall Research Objectives 
+
+Before you start working through the analysis, it's important to first review our project research objectives. <br>
+
+- Primary objective: document change in overall beach and dune environment between the years 2025 and 2026.
+    
+  - Secondary objective: evaluate change among individual profile lines between years and, within a year, among profile lines.
+
+
+## Project Setup
+### Loading analysis packages
+```{r}
+library(tidyverse)
+library(broom)
+library(gsheet)
+library(emmeans)
+```
+
+### Import Data
+
+```{r}
+topo_url <- "https://docs.google.com/spreadsheets/d/1RFOzhIWMBNk9U5AYqOhYQ9QA82Wa4P6nsk_9wO8jGaI/edit?usp=sharing"  
+
+topo <- gsheet2tbl(topo_url) 
+```
+
+  - [Open Topography Data](`r topo_url`)
+  
+### Dataset Description
+The Topography dataset includes the following variables:
+
+- `location` - Location of study site where data was collected (University of West Florida) 
+- `year` - Year data was collected (2025 or 2026)
+- `line` - Profile line number
+- `elevation` - Numerical elevation value of beach-dune environment
+- `distance` - Cross-shore distance from waterline along the profile 
+- `environment` - Geomorphic zone classification along the profile (beach or dune)
+
+
+```{r}
+#| echo: false
+source("https://raw.githubusercontent.com/CGMlabUWF/teaching/refs/heads/main/formatting_functions.R")
+```
+
+
+## Week 2 Goal
+Use statistical regression models to test whether the differences observed in Week 1 are meaningful. 
+
+
+## Temporal Change (Year)  
+### Model 1: Overall change in beach-dune elevation between years <br>
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 1 Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Does your model show a significant change in overall beach elevation during this past year? Yes/No, Why? 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What do your model results imply about the overall change in beach-dune topography. Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+
+## Along-Shore Spatial Change (Profile Lines)
+### Model 2a: Differences in beach-dune topography among profile line transects
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 2a Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1.  Does your model indicated a significant difference in overall elevation across the UWF Beach Property? If yes, which profile lines differ from each other?
+  
+      - Hint: Consider model performance -- p-values and R2.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  2. What do your model results suggest about along-shore spatial patterns of the beach-dune system at the UWF Beach Property? Discuss in the context of coastal geomorphology and associated processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+
+### Model 2b: Changes in sediment structure for each profile line by year
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 2b Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on your `Car:::Anova` results, does your model indicate a statistically significant relationship between topography and line and year?
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on your results, discuss how the along-shore spatial patterns in beach-dune elevation are changing over time in the context of coastal geomorphology and associated processes. 
+  
+      - Consider the model estimates for line and year from the tidy output table.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
+## Cross-shore Spatial Change (Beach-Dune Environments)
+### Model 3a: Differences in beach and dune topography
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3a Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  - Does your data show a significant difference in elevation between the beach and dune environments? Yes/No, Why? Discuss in context to geomorphology and coastal processes.
+
+  <!-- Answer Below, Delete this statement when done.-->
+  
+  
+
+### Model 3b: Differences in beach and dune elevation per year
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3b Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. Based on the model outcomes, determine whether the differences in elevation between environments depend on year. In other words, assess whether the change from 2025 to 2026 varies by environment type, or whether it is consistent across environments.
+  
+      - Hint: Focus on the interaction term between year and environment (environment × year). Check both the coefficient(s) and the associated p-value to guide your interpretation. 
+  
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. Based on these results, what can you infer about the spatial and temporal variability of the beach profile? Discuss from the perspective of geomorphology and coastal processes.
+  
+  <!-- Answer Below, Delete this statement when done.-->
+  
+
+
+### Model 3c: Changes in beach-dune elevation as a function of distance, year, and environment
+
+```{r}
+# insert model code here -- delete this after you insert code
+
+```
+
+```{r}
+# insert figure code here -- delete this after you insert code
+
+```
+
+#### Model 3c Analysis Questions
+Using the results of the regression analysis and plot, answer the following:
+
+  1. How does elevation differ among beach and dune environments after accounting for distance and year? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+  2. What change in elevation occurred between 2025 and 2026 after accounting for distance and environment? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+    
+  3. How does elevation change with distance after accounting for year and environment? Discuss in context to geomorphology and coastal processes. 
+
+  <!-- Answer Below, Delete this statement when done.-->
+
+
+
